@@ -185,10 +185,10 @@ export class SimulatorDataStore {
     if (!model) return [];
 
     const field = model.fields.find(f => f.name === fieldName);
-    if (!field || !field.relation) return [];
+    if (!field || !field.relatedModel) return [];
 
     if (field.type === 'one2many') {
-      const relatedRecords = this.data.get(field.relation) || [];
+      const relatedRecords = this.data.get(field.relatedModel) || [];
       return relatedRecords.filter(r => r[modelName.split('.').pop() + '_id'] === recordId);
     }
 

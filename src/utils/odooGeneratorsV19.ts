@@ -111,13 +111,13 @@ function generateFieldDefinitionV19(field: OdooField): string {
       parts.push(`fields.Binary(string='${field.label}'`);
       break;
     case 'many2one':
-      parts.push(`fields.Many2one('${field.relation}', string='${field.label}'`);
+      parts.push(`fields.Many2one('${field.relatedModel}', string='${field.label}'`);
       break;
     case 'one2many':
-      parts.push(`fields.One2many('${field.relation}', '${field.name}_id', string='${field.label}'`);
+      parts.push(`fields.One2many('${field.relatedModel}', '${field.relationField || field.name + '_id'}', string='${field.label}'`);
       break;
     case 'many2many':
-      parts.push(`fields.Many2many('${field.relation}', string='${field.label}'`);
+      parts.push(`fields.Many2many('${field.relatedModel}', string='${field.label}'`);
       break;
     case 'selection':
       const options = field.selectionOptions?.map(opt => `('${opt.key}', '${opt.value}')`).join(', ') || '';

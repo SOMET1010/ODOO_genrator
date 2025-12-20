@@ -417,9 +417,9 @@ export default function ModuleViewer({
                                         Lecture seule
                                       </span>
                                     )}
-                                    {field.relation && (
+                                    {field.relatedModel && (
                                       <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-xs">
-                                        → {field.relation}
+                                        → {field.relatedModel}
                                       </span>
                                     )}
                                   </div>

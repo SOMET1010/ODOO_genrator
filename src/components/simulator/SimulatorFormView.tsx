@@ -43,8 +43,8 @@ export default function SimulatorFormView({
 
     const cache: Record<string, Record[]> = {};
     model.fields.forEach((field) => {
-      if (field.type === 'many2one' && field.relation) {
-        cache[field.name] = dataStore.search(field.relation);
+      if (field.type === 'many2one' && field.relatedModel) {
+        cache[field.name] = dataStore.search(field.relatedModel);
       }
     });
     setRelatedRecordsCache(cache);

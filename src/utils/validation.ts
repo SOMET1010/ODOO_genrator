@@ -100,10 +100,10 @@ function validateField(field: OdooField, modelIndex: number, fieldIndex: number,
   }
 
   if (['many2one', 'one2many', 'many2many'].includes(field.type)) {
-    if (!field.relation || field.relation.trim().length === 0) {
+    if (!field.relatedModel || field.relatedModel.trim().length === 0) {
       errors.push({
-        field: `${prefix}.relation`,
-        message: `Le champ relationnel "${field.name}" doit spécifier une relation`
+        field: `${prefix}.relatedModel`,
+        message: `Le champ relationnel "${field.name}" doit spécifier un modèle lié (relatedModel)`
       });
     }
   }

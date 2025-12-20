@@ -377,7 +377,7 @@ export default function ModuleForm({ onGenerate, initialSpec, isEditMode = false
                 </label>
                 <select
                   value={spec.license}
-                  onChange={(e) => setSpec({ ...spec, license: e.target.value })}
+                  onChange={(e) => setSpec({ ...spec, license: e.target.value as 'LGPL-3' | 'AGPL-3' | 'OPL-1' })}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="LGPL-3">LGPL-3</option>
@@ -594,8 +594,8 @@ export default function ModuleForm({ onGenerate, initialSpec, isEditMode = false
                           <label className="block text-xs text-gray-600 mb-1">Relation</label>
                           <input
                             type="text"
-                            value={field.relation || ''}
-                            onChange={(e) => updateField(modelIndex, fieldIndex, { ...field, relation: e.target.value })}
+                            value={field.relatedModel || ''}
+                            onChange={(e) => updateField(modelIndex, fieldIndex, { ...field, relatedModel: e.target.value })}
                             className="w-full px-2 py-1 text-xs border border-gray-300 rounded"
                             placeholder="res.partner"
                           />

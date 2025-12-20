@@ -170,11 +170,18 @@ function extractFieldsFromClass(classBody: string, warnings: string[]): OdooFiel
     if (fieldType === 'many2one' || fieldType === 'one2many' || fieldType === 'many2many') {
       const comodelMatch = fieldParams.match(/comodel_name\s*=\s*['"]([^'"]+)['"]/);
       if (comodelMatch) {
-        field.relation = comodelMatch[1];
+        field.relatedModel = comodelMatch[1];
       } else {
         const firstParam = fieldParams.trim().split(',')[0].trim();
         if (firstParam.startsWith("'") || firstParam.startsWith('"')) {
-          field.relation = firstParam.replace(/['"]/g, '');
+          field.relatedModel = firstParam.replace(/['"]/g, '');
+        }
+      }
+
+      if (fieldType === 'one2many') {
+        const inverseMatch = fieldParams.match(/inverse_name\s*=\s*['"]([^'"]+)['"]/);
+        if (inverseMatch) {
+          field.relationField = inverseMatch[1];
         }
       }
     }

@@ -1,5 +1,6 @@
 import { OdooModuleSpec, OdooModel, OdooField, GeneratedFile } from '../types/odoo';
 import { generateAllFilesV19 } from './odooGeneratorsV19';
+import { generateEnrichedModel, generateEnrichedFormView, generateEnrichedTreeView } from './enrichedGenerators';
 
 export function generateManifest(spec: OdooModuleSpec): string {
   const version = spec.version || '19.0.1.0.0';
@@ -35,17 +36,7 @@ ${spec.models.map(m => `        'views/${m.tableName}_views.xml',`).join('\n')}
 }
 
 export function generateModel(model: OdooModel): string {
-  const fieldDefinitions = model.fields.map(field => generateFieldDefinition(field)).join('\n    ');
-
-  return `from odoo import models, fields, api
-
-class ${toPascalCase(model.name)}(models.Model):
-    _name = '${model.tableName}'
-    _description = '${model.description}'
-${model.inherits ? `    _inherit = '${model.inherits}'` : ''}
-
-    ${fieldDefinitions}
-`;
+  return generateEnrichedModel(model);
 }
 
 function generateFieldDefinition(field: OdooField): string {
@@ -80,13 +71,13 @@ function generateFieldDefinition(field: OdooField): string {
       parts.push(`fields.Binary(string='${field.label}'`);
       break;
     case 'many2one':
-      parts.push(`fields.Many2one('${field.relation}', string='${field.label}'`);
+      parts.push(`fields.Many2one('${field.relatedModel}', string='${field.label}'`);
       break;
     case 'one2many':
-      parts.push(`fields.One2many('${field.relation}', '${field.name}_id', string='${field.label}'`);
+      parts.push(`fields.One2many('${field.relatedModel}', '${field.relationField || field.name + '_id'}', string='${field.label}'`);
       break;
     case 'many2many':
-      parts.push(`fields.Many2many('${field.relation}', string='${field.label}'`);
+      parts.push(`fields.Many2many('${field.relatedModel}', string='${field.label}'`);
       break;
     case 'selection':
       const options = field.selectionOptions?.map(opt => `('${opt.key}', '${opt.value}')`).join(', ') || '';
@@ -107,46 +98,11 @@ function generateFieldDefinition(field: OdooField): string {
 }
 
 export function generateFormView(model: OdooModel): string {
-  const fields = model.fields.map(f => `                        <field name="${f.name}"/>`).join('\n');
-
-  return `<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <record id="view_${model.tableName}_form" model="ir.ui.view">
-        <field name="name">${model.tableName}.form</field>
-        <field name="model">${model.tableName}</field>
-        <field name="arch" type="xml">
-            <form string="${model.description}">
-                <sheet>
-                    <group>
-                        <group>
-${fields}
-                        </group>
-                    </group>
-                </sheet>
-            </form>
-        </field>
-    </record>
-</odoo>
-`;
+  return generateEnrichedFormView(model);
 }
 
 export function generateTreeView(model: OdooModel): string {
-  const displayFields = model.fields.slice(0, 5);
-  const fields = displayFields.map(f => `                <field name="${f.name}"/>`).join('\n');
-
-  return `<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-    <record id="view_${model.tableName}_tree" model="ir.ui.view">
-        <field name="name">${model.tableName}.tree</field>
-        <field name="model">${model.tableName}</field>
-        <field name="arch" type="xml">
-            <tree string="${model.description}">
-${fields}
-            </tree>
-        </field>
-    </record>
-</odoo>
-`;
+  return generateEnrichedTreeView(model);
 }
 
 export function generateSearchView(model: OdooModel): string {
