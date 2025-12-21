@@ -1,18 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Save,
-  Download,
-  Eye,
-  FileText,
-  CheckCircle,
-  Circle
-} from 'lucide-react';
-import { CDCData, CDC_SECTIONS, CDCFormSection } from '../types/cdc';
-import { generateCDCMarkdown, downloadMarkdown, slugify, calculateCompletionPercentage } from '../utils/cdcGenerator';
+import { CDCData, CDC_SECTIONS } from '../types/cdc';
+import { downloadMarkdown, slugify, calculateCompletionPercentage } from '../utils/cdcGenerator';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../contexts/AuthContext';
+import CDCHeader from './cdc/CDCHeader';
+import CDCSidebar from './cdc/CDCSidebar';
+import CDCFormField from './cdc/CDCFormField';
+import CDCFooter from './cdc/CDCFooter';
+import CDCPreviewModal from './cdc/CDCPreviewModal';
 
 const INITIAL_DATA: CDCData = {
   odoo_version: '19.0',
@@ -156,169 +151,35 @@ export default function CDCGenerator({ onClose, editingDoc }: CDCGeneratorProps)
   };
 
   const handleExport = () => {
-    const markdown = generateCDCMarkdown(formData);
     const filename = `cdc_odoo19_${slugify(formData.project_name)}.md`;
-    downloadMarkdown(markdown, filename);
-  };
-
-  const renderField = (field: any) => {
-    const value = formData[field.name] || '';
-
-    if (field.type === 'select') {
-      return (
-        <div key={field.name} className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            {field.label}
-            {field.helpText && (
-              <span className="text-gray-500 text-xs ml-2">({field.helpText})</span>
-            )}
-          </label>
-          <select
-            value={value}
-            onChange={(e) => handleFieldChange(field.name, e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
-          >
-            {field.options?.map((option: any) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </div>
-      );
-    }
-
-    if (field.type === 'textarea' || field.type === 'multiline') {
-      return (
-        <div key={field.name} className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            {field.label}
-            {field.helpText && (
-              <span className="text-gray-500 text-xs ml-2">({field.helpText})</span>
-            )}
-          </label>
-          <textarea
-            value={value}
-            onChange={(e) => handleFieldChange(field.name, e.target.value)}
-            placeholder={field.placeholder}
-            rows={field.rows || 4}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-          />
-        </div>
-      );
-    }
-
-    return (
-      <div key={field.name} className="mb-6">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          {field.label}
-          {field.helpText && (
-            <span className="text-gray-500 text-xs ml-2">({field.helpText})</span>
-          )}
-        </label>
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => handleFieldChange(field.name, e.target.value)}
-          placeholder={field.placeholder}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-        />
-      </div>
-    );
+    downloadMarkdown(formData, filename);
   };
 
   if (showPreview) {
-    const markdown = generateCDCMarkdown(formData);
     return (
-      <div className="fixed inset-0 bg-white z-50 overflow-auto">
-        <div className="max-w-5xl mx-auto p-8">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-800">Aperçu du Cahier des Charges</h2>
-            <div className="flex gap-2">
-              <button
-                onClick={handleExport}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2"
-              >
-                <Download className="w-4 h-4" />
-                Télécharger .md
-              </button>
-              <button
-                onClick={() => setShowPreview(false)}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
-              >
-                Fermer
-              </button>
-            </div>
-          </div>
-          <div className="bg-white border border-gray-200 rounded-lg p-8">
-            <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed">
-              {markdown}
-            </pre>
-          </div>
-        </div>
-      </div>
+      <CDCPreviewModal
+        formData={formData}
+        onClose={() => setShowPreview(false)}
+      />
     );
   }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col">
-        <div className="p-6 border-b border-gray-200">
-          <div className="flex justify-between items-start mb-4">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-800">
-                Générateur de Cahier des Charges
-              </h2>
-              <p className="text-gray-600 mt-1">Odoo Enterprise (v17 / v18 / v19)</p>
-            </div>
-            <button
-              onClick={onClose}
-              className="text-gray-500 hover:text-gray-700 text-2xl leading-none"
-            >
-              ×
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <div className="flex-1">
-              <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-                <span>Étape {currentStep} sur {CDC_SECTIONS.length}</span>
-                <span className="font-semibold text-blue-600">{completionPercentage}% complété</span>
-              </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
-                <div
-                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${(currentStep / CDC_SECTIONS.length) * 100}%` }}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <CDCHeader
+          currentStep={currentStep}
+          totalSteps={CDC_SECTIONS.length}
+          completionPercentage={completionPercentage}
+          onClose={onClose}
+        />
 
         <div className="flex flex-1 overflow-hidden">
-          <div className="w-64 bg-gray-50 border-r border-gray-200 overflow-y-auto p-4">
-            <h3 className="text-sm font-semibold text-gray-700 mb-3">Navigation</h3>
-            {CDC_SECTIONS.map((section, index) => (
-              <button
-                key={section.id}
-                onClick={() => setCurrentStep(section.id)}
-                className={`w-full text-left px-3 py-2 rounded-lg mb-1 text-sm transition-colors ${
-                  currentStep === section.id
-                    ? 'bg-blue-600 text-white'
-                    : 'hover:bg-gray-200 text-gray-700'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  {currentStep === section.id ? (
-                    <CheckCircle className="w-4 h-4 flex-shrink-0" />
-                  ) : (
-                    <Circle className="w-4 h-4 flex-shrink-0" />
-                  )}
-                  <span className="truncate">{section.title}</span>
-                </div>
-              </button>
-            ))}
-          </div>
+          <CDCSidebar
+            sections={CDC_SECTIONS}
+            currentStep={currentStep}
+            onStepChange={setCurrentStep}
+          />
 
           <div className="flex-1 overflow-y-auto p-8">
             <div className="mb-6">
@@ -329,63 +190,29 @@ export default function CDCGenerator({ onClose, editingDoc }: CDCGeneratorProps)
             </div>
 
             <div className="space-y-6">
-              {currentSection.fields.map(renderField)}
+              {currentSection.fields.map((field) => (
+                <CDCFormField
+                  key={field.name}
+                  field={field}
+                  value={formData[field.name] || ''}
+                  onChange={handleFieldChange}
+                />
+              ))}
             </div>
           </div>
         </div>
 
-        <div className="p-6 border-t border-gray-200 bg-gray-50">
-          <div className="flex justify-between items-center">
-            <div className="flex gap-2">
-              <button
-                onClick={handlePrevious}
-                disabled={currentStep === 1}
-                className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                <ChevronLeft className="w-4 h-4" />
-                Précédent
-              </button>
-              <button
-                onClick={handleNext}
-                disabled={currentStep === CDC_SECTIONS.length}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                Suivant
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="flex gap-2">
-              {saveMessage && (
-                <span className="px-4 py-2 bg-green-100 text-green-700 rounded-lg text-sm">
-                  {saveMessage}
-                </span>
-              )}
-              <button
-                onClick={handleSave}
-                disabled={saving}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50 flex items-center gap-2"
-              >
-                <Save className="w-4 h-4" />
-                {saving ? 'Sauvegarde...' : 'Sauvegarder'}
-              </button>
-              <button
-                onClick={() => setShowPreview(true)}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 flex items-center gap-2"
-              >
-                <Eye className="w-4 h-4" />
-                Aperçu
-              </button>
-              <button
-                onClick={handleExport}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2"
-              >
-                <Download className="w-4 h-4" />
-                Exporter
-              </button>
-            </div>
-          </div>
-        </div>
+        <CDCFooter
+          currentStep={currentStep}
+          totalSteps={CDC_SECTIONS.length}
+          saving={saving}
+          saveMessage={saveMessage}
+          onPrevious={handlePrevious}
+          onNext={handleNext}
+          onSave={handleSave}
+          onPreview={() => setShowPreview(true)}
+          onExport={handleExport}
+        />
       </div>
     </div>
   );
