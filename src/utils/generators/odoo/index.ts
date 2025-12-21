@@ -1,5 +1,5 @@
 import { OdooModuleSpec, OdooModel, GeneratedFile } from '../../../types/odoo';
-import { generateAllFilesV19 } from '../../odooGeneratorsV19';
+import { generateAllFilesV19 } from '../odooV19';
 import { generateEnrichedModel } from '../../enrichedGenerators';
 import { generateManifest } from './manifestGenerator';
 import { generateFormView, generateTreeView, generateSearchView } from './viewGenerators';
