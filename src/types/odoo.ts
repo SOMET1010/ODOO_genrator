@@ -7,6 +7,8 @@ export type FieldType =
   | 'many2one' | 'one2many' | 'many2many'
   | 'binary' | 'image';
 
+export type ViewType = 'form' | 'tree' | 'kanban' | 'search' | 'calendar' | 'pivot' | 'graph';
+
 export interface SelectionOption {
   key: string;
   value: string;
@@ -19,7 +21,7 @@ export interface OdooField {
   required?: boolean;
   readonly?: boolean;
   help?: string;
-  default?: any;
+  default?: string | number | boolean;
 
   relatedModel?: string;
   relationField?: string;
@@ -43,21 +45,23 @@ export interface SqlConstraint {
 export interface OdooModel {
   name: string;
   description: string;
-  tableName: string;
   inherits?: string;
   fields: OdooField[];
   _rec_name?: string;
   _order?: string;
   _sql_constraints?: SqlConstraint[];
+  /** @deprecated Auto-generated from model name. Will be removed in future versions. */
+  tableName?: string;
 }
 
 export interface OdooView {
-  model?: string;
-  type: 'tree' | 'form' | 'kanban' | 'search' | 'calendar' | 'pivot' | 'graph';
-  fields: string[];
-  arch?: string;
+  model: string;
+  type: ViewType;
+  arch: string;
   priority?: number;
   groups?: string[];
+  /** @deprecated Use arch XML instead. Provided for backwards compatibility. */
+  fields?: string[];
 }
 
 export interface OdooMenu {
@@ -127,3 +131,55 @@ export interface GeneratedFile {
   content: string;
   type: 'python' | 'xml' | 'csv' | 'other';
 }
+
+export const ODOO_CATEGORIES = [
+  'Accounting',
+  'Sales',
+  'Purchases',
+  'Inventory',
+  'Manufacturing',
+  'Human Resources',
+  'Marketing',
+  'Services',
+  'Website',
+  'Productivity',
+  'Administration',
+  'Customizations',
+  'Hidden',
+] as const;
+
+export type OdooCategory = typeof ODOO_CATEGORIES[number];
+
+export const STANDARD_GROUPS = [
+  { id: 'base.group_user', name: 'Utilisateur interne' },
+  { id: 'base.group_system', name: 'Administrateur' },
+  { id: 'base.group_portal', name: 'Portail' },
+  { id: 'base.group_public', name: 'Public' },
+] as const;
+
+export const STANDARD_MODELS = [
+  'res.partner',
+  'res.users',
+  'res.company',
+  'res.currency',
+  'res.country',
+  'ir.attachment',
+  'mail.message',
+  'mail.followers',
+  'mail.activity',
+  'product.product',
+  'product.template',
+  'product.category',
+  'sale.order',
+  'sale.order.line',
+  'purchase.order',
+  'purchase.order.line',
+  'account.move',
+  'account.move.line',
+  'stock.picking',
+  'stock.move',
+  'hr.employee',
+  'hr.department',
+] as const;
+
+export type StandardModel = typeof STANDARD_MODELS[number];

@@ -47,17 +47,20 @@ function AppContent() {
       {appMode !== 'home' && <AppHeader />}
       {renderPage()}
 
-      {authModalOpen && (
-        <AuthModal onClose={() => setAuthModalOpen(false)} />
-      )}
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+      />
 
-      {profileModalOpen && (
-        <UserProfile onClose={() => setProfileModalOpen(false)} />
-      )}
+      <UserProfile
+        isOpen={profileModalOpen}
+        onClose={() => setProfileModalOpen(false)}
+      />
 
-      {roleManagementModalOpen && (
-        <RoleManagement onClose={() => setRoleManagementModalOpen(false)} />
-      )}
+      <RoleManagement
+        isOpen={roleManagementModalOpen}
+        onClose={() => setRoleManagementModalOpen(false)}
+      />
     </div>
   );
 }

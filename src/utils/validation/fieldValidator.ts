@@ -205,7 +205,7 @@ function validateRelationalField(
       field: 'domain',
       message: 'Domain should be a valid Odoo domain string',
       severity: ValidationSeverity.WARNING,
-      suggestion: 'Use proper Odoo domain syntax: "[(\\'field\\', \\'operator\\', value)]"',
+      suggestion: 'Use proper Odoo domain syntax: "[(\'field\', \'operator\', value)]"',
     });
   }
 }
