@@ -1,4 +1,4 @@
-import { OdooModuleSpec } from '../types/odoo';
+import { OdooModuleSpec, OdooView, OdooField, OdooModel } from '../types/odoo';
 
 export interface VersionChange {
   type: 'added' | 'removed' | 'modified';
@@ -112,10 +112,10 @@ export function compareSpecs(oldSpec: OdooModuleSpec | null, newSpec: OdooModule
   let viewsRemoved = 0;
   let viewsModified = 0;
 
-  const oldViewsMap = new Map((oldSpec.views || []).map(v => [v.type + '_' + v.model, v]));
-  const newViewsMap = new Map((newSpec.views || []).map(v => [v.type + '_' + v.model, v]));
+  const oldViewsMap = new Map<string, OdooView>((oldSpec.views || []).map(v => [v.type + '_' + v.model, v]));
+  const newViewsMap = new Map<string, OdooView>((newSpec.views || []).map(v => [v.type + '_' + v.model, v]));
 
-  newViewsMap.forEach((newView, viewKey) => {
+  newViewsMap.forEach((newView: OdooView, viewKey: string) => {
     const oldView = oldViewsMap.get(viewKey);
     if (!oldView) {
       viewsAdded++;
@@ -139,7 +139,7 @@ export function compareSpecs(oldSpec: OdooModuleSpec | null, newSpec: OdooModule
     }
   });
 
-  oldViewsMap.forEach((oldView, viewKey) => {
+  oldViewsMap.forEach((oldView: OdooView, viewKey: string) => {
     if (!newViewsMap.has(viewKey)) {
       viewsRemoved++;
       changes.push({
@@ -261,7 +261,7 @@ export function compareSpecs(oldSpec: OdooModuleSpec | null, newSpec: OdooModule
   };
 }
 
-function compareModels(oldModel: any, newModel: any, modelName: string): VersionChange[] {
+function compareModels(oldModel: OdooModel, newModel: OdooModel, modelName: string): VersionChange[] {
   const changes: VersionChange[] = [];
 
   if (oldModel.label !== newModel.label) {
@@ -275,10 +275,10 @@ function compareModels(oldModel: any, newModel: any, modelName: string): Version
     });
   }
 
-  const oldFieldsMap = new Map((oldModel.fields || []).map((f: any) => [f.name, f]));
-  const newFieldsMap = new Map((newModel.fields || []).map((f: any) => [f.name, f]));
+  const oldFieldsMap = new Map<string, OdooField>((oldModel.fields || []).map((f: OdooField) => [f.name, f]));
+  const newFieldsMap = new Map<string, OdooField>((newModel.fields || []).map((f: OdooField) => [f.name, f]));
 
-  newFieldsMap.forEach((newField, fieldName) => {
+  newFieldsMap.forEach((newField: OdooField, fieldName: string) => {
     const oldField = oldFieldsMap.get(fieldName);
 
     if (!oldField) {
@@ -301,7 +301,7 @@ function compareModels(oldModel: any, newModel: any, modelName: string): Version
     }
   });
 
-  oldFieldsMap.forEach((oldField, fieldName) => {
+  oldFieldsMap.forEach((oldField: OdooField, fieldName: string) => {
     if (!newFieldsMap.has(fieldName)) {
       changes.push({
         type: 'removed',

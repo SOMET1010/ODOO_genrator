@@ -50,22 +50,42 @@ function parseViewsFromXml(content: string): Record<string, OdooView[]> {
 
     if (treeMatch) {
       const fields = extractFieldsFromArch(treeMatch[1]);
-      views[modelName].push({ type: 'tree', fields });
+      views[modelName].push({
+        model: modelName,
+        type: 'tree',
+        arch: treeMatch[0],
+        fields
+      });
     }
 
     if (formMatch) {
       const fields = extractFieldsFromArch(formMatch[1]);
-      views[modelName].push({ type: 'form', fields });
+      views[modelName].push({
+        model: modelName,
+        type: 'form',
+        arch: formMatch[0],
+        fields
+      });
     }
 
     if (kanbanMatch) {
       const fields = extractFieldsFromArch(kanbanMatch[1]);
-      views[modelName].push({ type: 'kanban', fields });
+      views[modelName].push({
+        model: modelName,
+        type: 'kanban',
+        arch: kanbanMatch[0],
+        fields
+      });
     }
 
     if (searchMatch) {
       const fields = extractFieldsFromArch(searchMatch[1]);
-      views[modelName].push({ type: 'search', fields });
+      views[modelName].push({
+        model: modelName,
+        type: 'search',
+        arch: searchMatch[0],
+        fields
+      });
     }
   }
 
