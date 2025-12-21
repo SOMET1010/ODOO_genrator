@@ -1,7 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Plus, Edit, Trash2, Save, X, Folder, Tag as TagIcon } from 'lucide-react';
+import { Plus, Folder, Tag as TagIcon } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { KnowledgeCategory, KnowledgeTag } from '../types/knowledge';
+import CategoryManagerHeader from './category/CategoryManagerHeader';
+import CategoryForm from './category/CategoryForm';
+import CategoryList from './category/CategoryList';
+import TagForm from './category/TagForm';
+import TagList from './category/TagList';
 
 interface CategoryManagerProps {
   onBack: () => void;
@@ -152,17 +157,7 @@ export default function CategoryManager({ onBack }: CategoryManagerProps) {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <div className="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 py-4">
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-slate-700 hover:text-slate-900"
-          >
-            <ArrowLeft className="w-5 h-5" />
-            Retour à la base de connaissances
-          </button>
-        </div>
-      </div>
+      <CategoryManagerHeader onBack={onBack} />
 
       <div className="max-w-5xl mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
@@ -182,120 +177,21 @@ export default function CategoryManager({ onBack }: CategoryManagerProps) {
             </div>
 
             {showCategoryForm && (
-              <div className="bg-white rounded-lg border border-slate-200 p-6 mb-6">
-                <h3 className="text-lg font-semibold text-slate-900 mb-4">
-                  {editingCategory ? 'Modifier la catégorie' : 'Nouvelle catégorie'}
-                </h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">Nom</label>
-                    <input
-                      type="text"
-                      value={categoryForm.name}
-                      onChange={(e) => setCategoryForm({ ...categoryForm, name: e.target.value })}
-                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">Description</label>
-                    <textarea
-                      value={categoryForm.description}
-                      onChange={(e) => setCategoryForm({ ...categoryForm, description: e.target.value })}
-                      rows={2}
-                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">Icône</label>
-                      <select
-                        value={categoryForm.icon}
-                        onChange={(e) => setCategoryForm({ ...categoryForm, icon: e.target.value })}
-                        className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      >
-                        {iconOptions.map((icon) => (
-                          <option key={icon} value={icon}>
-                            {icon}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-slate-700 mb-2">Couleur</label>
-                      <input
-                        type="color"
-                        value={categoryForm.color}
-                        onChange={(e) => setCategoryForm({ ...categoryForm, color: e.target.value })}
-                        className="w-full h-10 border border-slate-300 rounded-lg"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">Ordre d'affichage</label>
-                    <input
-                      type="number"
-                      value={categoryForm.display_order}
-                      onChange={(e) => setCategoryForm({ ...categoryForm, display_order: parseInt(e.target.value) || 0 })}
-                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={handleSaveCategory}
-                      className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                    >
-                      <Save className="w-4 h-4" />
-                      Enregistrer
-                    </button>
-                    <button
-                      onClick={resetCategoryForm}
-                      className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition-colors"
-                    >
-                      <X className="w-4 h-4" />
-                      Annuler
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <CategoryForm
+                categoryForm={categoryForm}
+                editingCategory={editingCategory}
+                iconOptions={iconOptions}
+                onFormChange={setCategoryForm}
+                onSave={handleSaveCategory}
+                onCancel={resetCategoryForm}
+              />
             )}
 
-            <div className="space-y-3">
-              {categories.map((category) => (
-                <div
-                  key={category.id}
-                  className="bg-white rounded-lg border border-slate-200 p-4"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3 flex-1">
-                      <div
-                        className="w-10 h-10 rounded-lg flex items-center justify-center text-white"
-                        style={{ backgroundColor: category.color }}
-                      >
-                        <Folder className="w-5 h-5" />
-                      </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-slate-900">{category.name}</h3>
-                        <p className="text-sm text-slate-600">{category.description}</p>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => handleEditCategory(category)}
-                        className="p-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                      >
-                        <Edit className="w-4 h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteCategory(category.id)}
-                        className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <CategoryList
+              categories={categories}
+              onEdit={handleEditCategory}
+              onDelete={handleDeleteCategory}
+            />
           </div>
 
           <div>
@@ -314,74 +210,20 @@ export default function CategoryManager({ onBack }: CategoryManagerProps) {
             </div>
 
             {showTagForm && (
-              <div className="bg-white rounded-lg border border-slate-200 p-6 mb-6">
-                <h3 className="text-lg font-semibold text-slate-900 mb-4">
-                  {editingTag ? 'Modifier le tag' : 'Nouveau tag'}
-                </h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">Nom</label>
-                    <input
-                      type="text"
-                      value={tagForm.name}
-                      onChange={(e) => setTagForm({ ...tagForm, name: e.target.value })}
-                      className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">Couleur</label>
-                    <input
-                      type="color"
-                      value={tagForm.color}
-                      onChange={(e) => setTagForm({ ...tagForm, color: e.target.value })}
-                      className="w-full h-10 border border-slate-300 rounded-lg"
-                    />
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={handleSaveTag}
-                      className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-                    >
-                      <Save className="w-4 h-4" />
-                      Enregistrer
-                    </button>
-                    <button
-                      onClick={resetTagForm}
-                      className="flex items-center gap-2 px-4 py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition-colors"
-                    >
-                      <X className="w-4 h-4" />
-                      Annuler
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <TagForm
+                tagForm={tagForm}
+                editingTag={editingTag}
+                onFormChange={setTagForm}
+                onSave={handleSaveTag}
+                onCancel={resetTagForm}
+              />
             )}
 
-            <div className="flex flex-wrap gap-3">
-              {tags.map((tag) => (
-                <div
-                  key={tag.id}
-                  className="flex items-center gap-2 px-4 py-2 rounded-full text-white"
-                  style={{ backgroundColor: tag.color }}
-                >
-                  <span className="font-medium">{tag.name}</span>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => handleEditTag(tag)}
-                      className="p-1 hover:bg-white/20 rounded transition-colors"
-                    >
-                      <Edit className="w-3 h-3" />
-                    </button>
-                    <button
-                      onClick={() => handleDeleteTag(tag.id)}
-                      className="p-1 hover:bg-white/20 rounded transition-colors"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <TagList
+              tags={tags}
+              onEdit={handleEditTag}
+              onDelete={handleDeleteTag}
+            />
           </div>
         </div>
       </div>
