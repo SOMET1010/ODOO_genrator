@@ -16,7 +16,7 @@ import {
   X
 } from 'lucide-react';
 import { OdooModuleSpec } from '../types/odoo';
-import { debugModule, DebugReport, DebugIssue } from '../utils/moduleDebugger';
+import { debugModule, DebugReport, DebugIssue } from '../utils/debugger';
 import { analyzeModuleWithAI, AIAnalysis, AISuggestion, applyAISuggestion } from '../utils/moduleAI';
 
 interface ModuleDebuggerProps {

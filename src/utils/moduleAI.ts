@@ -1,5 +1,5 @@
 import { OdooModuleSpec, OdooModel, OdooField } from '../types/odoo';
-import { DebugReport, DebugIssue } from './moduleDebugger';
+import { DebugReport, DebugIssue } from './debugger';
 
 export interface AIsuggestion {
   id: string;
