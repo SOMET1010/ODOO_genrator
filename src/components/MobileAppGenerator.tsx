@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Smartphone, Download, X, Check, Settings } from 'lucide-react';
 import { OdooModuleSpec } from '../types/odoo';
 import { MobileAppSpec, MobileFramework, DEFAULT_MOBILE_FEATURES, DEFAULT_MOBILE_THEME, MobileFile } from '../types/mobile';
-import { generateMobileApp } from '../utils/mobileGenerators';
+import { generateMobileApp } from '../utils/mobile';
 import JSZip from 'jszip';
 
 interface MobileAppGeneratorProps {
