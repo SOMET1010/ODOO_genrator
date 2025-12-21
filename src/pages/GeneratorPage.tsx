@@ -251,9 +251,8 @@ export function GeneratorPage() {
 
             {activeTab === 'form' && (
               <ModuleForm
-                extractedSpec={extractedSpec || currentSpec}
+                initialSpec={extractedSpec || currentSpec}
                 onGenerate={handleGenerate}
-                generating={generating}
               />
             )}
 
