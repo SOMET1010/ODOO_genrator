@@ -1,5 +1,5 @@
 import { OdooModel } from '../../../types/odoo';
-import { generateEnrichedFormView, generateEnrichedTreeView } from '../../enrichedGenerators';
+import { generateEnrichedFormView, generateEnrichedTreeView } from '../enriched';
 
 export function generateFormView(model: OdooModel): string {
   return generateEnrichedFormView(model);

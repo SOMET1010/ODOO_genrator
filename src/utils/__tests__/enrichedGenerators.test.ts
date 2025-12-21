@@ -8,7 +8,7 @@ import {
   generateEnrichedPivotView,
   generateEnrichedGraphView,
   generateEnrichedSearchView
-} from '../enrichedGenerators';
+} from '../generators/enriched';
 import { OdooModel, OdooField } from '../../types/odoo';
 
 describe('Enriched Generators', () => {
