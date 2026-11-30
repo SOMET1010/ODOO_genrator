@@ -1,0 +1,43 @@
+# ODOO_genrator quality gate — Azure DevOps is the execution plane.
+# GitHub remains a source-code repository only.
+# Manual trigger only (same policy as maestro-quality, pipeline #44).
+trigger: none
+pr: none
+
+name: odoo-genrator-quality-$(Date:yyyyMMdd)$(Rev:.r)
+
+pool:
+  vmImage: ubuntu-22.04
+
+variables:
+  CI: 'true'
+
+jobs:
+  - job: quality
+    displayName: 'Install, TypeScript, lint, build'
+    timeoutInMinutes: 20
+    steps:
+      - checkout: self
+        clean: true
+
+      - task: NodeTool@0
+        displayName: 'Node.js 22'
+        inputs:
+          versionSpec: '22.x'
+
+      - bash: npm ci --no-audit --no-fund
+        displayName: 'Install locked dependencies (package-lock.json)'
+
+      # Each check runs even if a previous one failed, so the run reports
+      # every step's real status (OK/KO) instead of stopping at the first error.
+      - bash: npm run typecheck
+        displayName: 'TypeScript (tsc --noEmit)'
+        condition: succeededOrFailed()
+
+      - bash: npm run lint
+        displayName: 'ESLint'
+        condition: succeededOrFailed()
+
+      - bash: npm run build
+        displayName: 'Production build (vite)'
+        condition: succeededOrFailed()
